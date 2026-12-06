@@ -12,6 +12,7 @@
 #include <psputility.h>
 #include <pspiofilemgr.h>
 #include <string.h>
+#include <strings.h>
 #include <stdio.h>
 
 PSP_MODULE_INFO("PSPPlayer", 0, 1, 0);
@@ -128,7 +129,7 @@ static int id3_size(SceUID fd) {
 }
 
 static int fill_stream(SceUID fd, int handle) {
-    unsigned char *dst; int towrite, srcpos;
+    unsigned char *dst; SceInt32 towrite, srcpos;
     if (sceMp3GetInfoToAddStreamData(handle, &dst, &towrite, &srcpos) < 0) return -1;
     sceIoLseek32(fd, srcpos, PSP_SEEK_SET);
     int n = sceIoRead(fd, dst, towrite);
