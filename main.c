@@ -28,6 +28,19 @@ PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER);
 #define C_TEXT   0xFFFFFFFF
 #define C_DIM    0xFF909090
 
+
+/* Estrutura propria (mesmo layout do PSP) para funcionar em qualquer versao do SDK */
+typedef struct {
+    int   mp3StreamStart;
+    int   unk0;
+    int   mp3StreamEnd;
+    int   unk1;
+    void *mp3Buf;
+    int   mp3BufSize;
+    void *pcmBuf;
+    int   pcmBufSize;
+} Mp3Init;
+
 enum { R_STOP, R_END, R_NEXT, R_PREV };
 enum { REP_OFF, REP_ALL, REP_ONE };
 
@@ -143,14 +156,14 @@ static int play(int idx) {
     if (fd < 0) return R_END;
     int size = sceIoLseek32(fd, 0, PSP_SEEK_END);
 
-    SceMp3InitArg arg;
+    Mp3Init arg;
+    memset(&arg, 0, sizeof(arg));
     arg.mp3StreamStart = id3_size(fd);
     arg.mp3StreamEnd = size;
-    arg.unk1 = 0; arg.unk2 = 0;
     arg.mp3Buf = mp3Buf; arg.mp3BufSize = MP3_BUF_SIZE;
     arg.pcmBuf = pcmBuf; arg.pcmBufSize = sizeof(pcmBuf);
 
-    int h = sceMp3ReserveMp3Handle(&arg);
+    int h = sceMp3ReserveMp3Handle((SceMp3InitArg *)&arg);
     if (h < 0) { sceIoClose(fd); return R_END; }
     fill_stream(fd, h);
     if (sceMp3Init(h) < 0) { sceMp3ReleaseMp3Handle(h); sceIoClose(fd); return R_END; }
